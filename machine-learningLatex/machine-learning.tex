@@ -1,0 +1,810 @@
+\documentclass{article}
+\usepackage{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{tabularx}
+\geometry{margin=2.5cm}
+\title{机器学习入门知识点汇总}
+\author{石梦}
+\date{\today}
+\begin{document}
+\maketitle
+\section{机器学习基础原理}
+
+\subsection{机器学习概述}
+\subsubsection{定义}
+机器学习(Machine Learning) 是让计算机能够自动地从某些数据中总结出规律，并得出某种预测模型，进而利用该模型对未知数据进行预测的方法。它是一种实现人工智能的方式，是一门交叉学科，综合了统计学、概率论、逼近论、凸分析、计算复杂性理论等。
+\subsubsection{机器学习分类}
+机器学习按照学习范式来划分可以分为监督学习、半监督学习、无监督学习、强化学习。
+\begin{enumerate}[label=(\arabic*),leftmargin=5.7em]
+    \item 有监督学习(Supervised Learning) ：当我们已经拥有–些数据及数据对应的类标时，就可以通过这些数据训练出一个模型，再利用这个模型去预测新数据的类标，这种情况称为有监督学习。有监督学习可分为回归问题和分类问题两大类。在回归问题中，我们预测的结果是连续值;而在分类问题中，我们预测的结果是离散值。常见的有监督学习算法包括线性回归、逻辑回归、K-近邻、朴素贝叶斯、决策树、随机森林、支持向量机等。
+    \item 无监督学习(Unsupervised Learning)：在无监督学习中是没有给定类标训练样本的，这就需要我们对给定的数据直接建模。常见的无监督学习算法包括K-means等。
+    \item 半监督学习(Semi-supervised Learn-ing)：半监督学习介于有监督学习和无监督学习之间，给定的数据集既包括有类标的数据，也包括没有类标的数据，需要在工作量(例如数据的打标)和模型的准确率之间取一个平衡点。
+    \item 强化学习( Reinforcement Learning)：从不懂到通过不断学习、总结规律，最终学会的过程便是强化学习。强化学习很依赖于学习的“周围环境”，强调如何基于“周围环境”而做出相应的动作。
+\end{enumerate}
+\subsubsection{核心概念}
+机器学习中包含一些用于描述模型训练优化过程与拟合性能的词语。
+\begin{enumerate}[label=(\arabic*),leftmargin=5.7em]
+    \item 损失函数：衡量模型预测结果与真实标签之间误差大小，损失函数越小，模型的性能就越好。
+    \item 梯度下降：常用参数优化算法，沿着梯度方向更新参数，降低损失；
+    \item 收敛：模型迭代训练过程中持续调整参数，当损失趋于稳定、模型性能不再显著提升，则称模型达到收敛。迭代训练时可能出现全局最优、局部最优、无法收敛、提前假收敛等情况；
+    \item 欠拟合与过拟合：描述模型拟合数据的能力。欠拟合是指模型没有很好地捕捉到数据特征，不能够很好地拟合数据。即在训练数据集上表现差，在测试集数据也表现差。过拟合是指模型在训练集上表现很好，在测试集上效果差。
+\end{enumerate}
+
+
+\subsubsection{训练过程}
+机器学习训练流程主要包括数据集获取、数据预处理、特征工程、训练模型和评估。
+\begin{itemize}[leftmargin=4.7em]
+    \item 数据集获取：收集相关数据组成数据集，要保证数据的质量和完整性，涵盖各种可能的情况。
+    \item 数据预处理：对原始数据进行清洗和转换。例如去除重复数据、处理缺失值和异常值，保证数据的正确性。将不同格式的数据转换为统一格式，以便后续处理。
+    \item 特征工程：从原始数据中提取和选择有价值的特征，提升模型性能。具体可进行特征提取，即从原始数据中提取新的特征，如从文本数据中提取词频等特征；也可进行特征选择，筛选相关性高的特征，去除冗余特征，减少计算量。
+    \item 训练模型：选择合适的机器学习算法，并使用预处理后的数据进行模型训练。根据问题类型（分类、回归等）和数据特点选择算法，如决策树、支持向量机等。使用训练数据对模型进行训练，调整模型参数。
+    \item 评估：使用测试数据对训练好的模型进行评估，常用的评估指标有准确率、召回率、均方误差等。根据评估结果调整模型参数或更换算法，以提升模型性能。
+\end{itemize}
+\subsubsection{衡量指标}
+模型训练完成后，需要使用衡量指标量化模型预测效果，根据任务类型划分为分类任务指标、回归任务指标。
+分类任务指标包含：准确率（Accuracy）、精确率（Precision）、召回率(Recall)、F1分数(F1-Score)、混淆矩阵、ROC曲线、AUC值等；回归任务指标包含：均方误差(MSE)、均方根误差(RMSE)、平均绝对误差(MAE)、$R^2$决定系数等。
+\begin{itemize}
+    \item 分类任务的评估指标
+\end{itemize}
+
+混淆矩阵是各类分类评估指标的基础，能够清晰展示模型预测类别与真实类别之间的对应关系，矩阵包含TP、FN、FP、TN四种基础结果，定义如下：TP（真正例:样本真实类别为正例，模型预测结果同样为正例，预测正确
+）、FN（假反例:样本真实类别为正例，模型预测结果为反例，预测错误）、FP（假正例:样本真实类别为反例，模型预测结果为正例，预测错误）、TN（真反例:样本真实类别为反例，模型预测结果同样为反例，预测正确）。
+混淆矩阵结构如下表所示：
+\begin{table}
+    \centering
+    \caption{混淆矩阵}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \multirow{2}{*}{真实结果}&\multicolumn{2}{c|}{预测结果}\\
+        \cline{2-3}
+        &正例&反例\\
+        \hline
+        正例&TP（真正例）&FN（假反例）\\
+        \hline
+        反例&FP(假正例)&TN(真反例)\\
+        \hline   
+    \end{tabular}
+\end{table}
+
+基于上述混淆矩阵中的四个基础指标，可以推导得到分类任务常用的四个评估指标：准确率、精确率、召回率和F1分数。
+准确率表示全部样本预测正确的比例；精确率表示预测为正样本结果的准确程度；召回率表示所有真实正样本被成功找出的比例；F1分数表示精确率与召回率的调和平均数，用于平衡两项指标。
+\begin{align*}
+    \text{准确率（Accuracy）} &= \frac{TP+TN}{TP+TN+FP+FN} \\
+    \text{精确率（Precision）} &= \frac{TP}{TP+FP} \\
+    \text{召回率（Recall）} &= \frac{TP}{TP+FN} \\
+    \text{F1分数（F1-Score）} &= \frac{2\times \text{Precision} \times \text{Recall}}{\text{Precision}+\text{Recall}}
+\end{align*}
+
+ROC曲线用于评估二分类模型性能。它通过展示模型在不同阈值下的表现，帮助我们了解模型的效果。ROC曲线是通过绘制假正例率和真正例率的关系图，来反映不同阈值下分类器的表现。真正例率反映了分类器识别正样本的能力。TPR（在所有真实为正的样本中，分类器预测为正的比例）越高，说明分类器越能准确预测正类。假正例率衡量分类器错误地将负样本预测为正样本的比例。FPR（在所有真实为负的样本中，分类器预测为正的比例）越低，表示模型对负样本的排除越准确。
+
+AUC（曲线下面积）：AUC表示ROC曲线下的面积，它是一个衡量分类器性能的指标。AUC的值范围为0到1，值越接近1表示模型性能越好，值越接近0.5表示模型的性能接近随机猜测。如果AUC=0.5，表示分类器没有任何辨识能力。
+
+\begin{itemize}
+    \item 回归任务的评估指标($y_i$表示真实值；$\hat{y}_i$表示预测值)
+\end{itemize}
+
+均方误差（MSE）：是预测值与真实值之间差的平方的平均值。MSE值越小，表示模型的预测误差越小。
+$$\text{均方误差（MSE）}=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2$$
+
+均方根误差（RMSE）:是MSE的平方根，用于衡量预测值与真实值之间的差异。RMSE值越小，表示模型的预测误差越小。
+$$\text{均方根误差（RMSE）} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}$$
+
+平均绝对误差（ MAE）:是预测值与真实值之间差的绝对值的平均值。MAE值越小，表示模型的预测误差越小。
+$$\text{平均绝对误差（MAE）} = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|$$
+
+R²分数:衡量模型对数据的拟合程度，值越接近1表示模型拟合越好。R²分数的范围在0到1之间，值越接近1表示模型的预测能力越强。
+$$R^2\text{决定系数} = 1-\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}{\sum_{i=1}^{n}(y_i-\bar{y})^2}$$
+\subsection{深度学习概述}
+深度学习（Deep Learning, DL）是机器学习（Machine Learning, ML）领域中一个重要的研究方向，旨在通过模拟人脑中的神经网络结构，解决复杂的问题。
+\subsubsection{定义}
+深度学习是一种试图使用包含复杂结构或由多重非线性变换构成的多个处理层对数据进行高层抽象的算法。它是机器学习的一个分支，通过学习样本数据的内在规律和表示层次，使机器能够像人一样具有分析学习能力，识别文字、图像和声音等数据。深度学习的核心在于构建多层非线性处理单元（即神经元）的网络结构，这些网络可以从原始数据中自动提取特征并进行学习。
+\subsubsection{工作原理}
+深度学习的工作过程主要包括前向传播和反向传播两个阶段：
+\begin{itemize}[leftmargin=4.7em]
+    \item 前向传播：从输入层开始，逐层计算每一层的输出，直到输出层产生预测结果。
+    \item 反向传播：通过计算输出层的预测值与真实值之间的差距（即损失），利用链式法则计算损失函数关于每个权重和偏置的梯度，并利用梯度下降等优化算法更新网络中的权重和偏置，以最小化损失。
+\end{itemize}
+\subsubsection{训练过程}
+深度学习训练流程与机器学习有一定相似性，但在模型构建和训练方面更为复杂，主要包含以下步骤：
+\begin{enumerate}
+    \item 数据准备：和机器学习一样，需要获取和预处理数据。数据量通常要求更大，以满足深度模型的训练需求。对数据进行标注，特别是在监督学习任务中。
+    \item 模型构建：设计深度神经网络结构。选择合适的网络类型，如卷积神经网络（CNN）循环神经网络（RNN）。确定网络的层数、神经元数量等参数。
+    \item 前向传播：将输入数据传入模型，通过网络的各层进行计算，得到预测结果。
+    \item 损失计算：使用损失函数衡量预测结果与真实标签的差异。
+    \item 反向传播：根据损失值计算梯度，通过链式法则将梯度反向传播到网络的各个参数。
+    \item 参数更新：使用优化器根据计算得到的梯度更新模型的参数。
+    \item 模型训练迭代：重复前向传播、损失计算、反向传播和参数更新的过程，直到模型性能达到满意的程度。在训练过程中，可监测损失值的变化，判断模型是否收敛。
+    \item 模型评估与应用：使用测试数据评估模型的性能。将训练好的模型应用到新的数据上进行预测。
+\end{enumerate}
+\subsubsection{评估指标}
+传统机器学习任务多为简单分类、回归，仅使用准确率、精确率、召回率、F1、MSE等通用指标。而深度学习面向图像检测、图像分割、图像生成、自然语言处理等高阶复杂任务，拥有专属评价指标，传统机器学习几乎不使用，具体如下：
+\begin{enumerate}
+    \item IoU、mIoU：交并比、平均交并比，用于评价图像分割任务中预测区域与真实区域的重合程度，是像素级深度学习任务专属指标。
+        % IoU 交并比
+        \begin{equation*}
+        \text{IoU} = \frac{\text{Area}(\text{Pred} \cap \text{GT})}{\text{Area}(\text{Pred} \cup \text{GT})}
+        \end{equation*}
+        其中 $\text{Pred}$ 为模型预测区域，$\text{GT}$ 为真实标注区域。
+
+        % mIoU 平均交并比
+        \begin{equation*}
+        \text{mIoU} = \frac{1}{k}\sum_{i=1}^k \text{IoU}_i
+        \end{equation*}
+        $k$ 代表分类任务总类别数量，$\text{IoU}_i$ 为第 $i$ 类的交并比。
+    \item AP、mAP：平均精度、平均精度均值，用于YOLO等目标检测模型，同时评价分类准确度与检测框定位精度，是深度学习检测任务核心指标。
+        % AP 平均精度
+        \begin{equation*}
+        \text{AP} = \sum_{k=1}^{N} \text{Recall}(k)\cdot \Delta \text{Precision}(k)
+        \end{equation*}
+        AP 等价于 P-R（精确率-召回率）曲线下包围的面积。
+
+        % mAP 平均精度均值
+        \begin{equation*}
+        \text{mAP} = \frac{1}{k}\sum_{i=1}^k \text{AP}_i
+        \end{equation*}
+        $k$ 代表目标检测任务类别总数，$\text{AP}_i$ 为第 $i$ 个类别的平均精度。
+    \item Top-1、Top-5准确率：用于大型图像多分类深度学习模型，衡量模型高概率预测结果的命中率。
+        \begin{equation*}
+        \text{Top-1 Acc}=\frac{\text{Top-1预测正确样本数量}}{\text{总样本数量}}
+        \end{equation*}
+
+        \begin{equation*}
+        \text{Top-5 Acc}=\frac{\text{真实标签出现在预测概率前5位的样本数量}}{\text{总样本数量}}
+        \end{equation*}
+    \item FID、IS：用于深度学习图像生成模型，判断生成图片与真实图片的相似度与真实性。
+        % IS  inception分数
+        \begin{equation*}
+        \text{IS}=\exp\left(\mathbb{E}_{x\sim P_{gen}} \Big[D_{KL}\big(p(y|x)\,\|\,p(y)\big)\Big]\right)
+        \end{equation*}
+
+        % FID 弗雷歇距离
+        \begin{equation*}
+        \text{FID}=\|\mu_r-\mu_g\|^2 + \text{Tr}\big(\Sigma_r+\Sigma_g - 2(\Sigma_r\Sigma_g)^{1/2}\big)
+        \end{equation*}
+        $\mu_r,\Sigma_r$：真实图像特征均值、协方差；$\mu_g,\Sigma_g$：生成图像特征均值、协方差。$\text{Tr}$ 为矩阵迹运算。
+            
+    \item BLEU、ROUGE、困惑度：用于深度学习文本生成、机器翻译任务，评价语言模型生成内容的流畅度与准确性。
+        % BLEU
+        \begin{equation*}
+        \text{BLEU} = BP \cdot \exp\left(\sum_{n=1}^N w_n \log p_n\right)
+        \end{equation*}
+        $p_n$ 为n元词组匹配精度，$BP$ 为短句惩罚因子。
+
+        % ROUGE-L
+        \begin{equation*}
+        \text{ROUGE-L} = \frac{\text{最长公共子序列LCS长度}}{\text{参考文本长度}}
+        \end{equation*}
+
+        % 困惑度 Perplexity
+        \begin{equation*}
+        \text{PPL}=2^{-\frac{1}{T}\log_2 P(w_1,w_2,...,w_T)}
+        \end{equation*}
+        $T$ 为文本序列长度，$P(w_1,w_2,...,w_T)$ 为语言模型对序列的预测概率。
+\end{enumerate}
+\subsection{传统机器学习与深度学习的区别}
+\begin{table}[htbp]
+\centering
+\caption{传统机器学习与深度学习对比}
+\begin{tabularx}{\linewidth}{|l|X|X|}
+\hline
+对比维度&传统机器学习&深度学习\\
+\hline
+特征提取方式&依赖人工特征工程，依靠研究者经验手动设计、筛选特征&通过多层神经网络自动学习浅层与深层特征，不需要人工设计特征\\
+\hline
+数据依赖程度&小规模数据集就能够取得不错效果&模型参数量巨大，高度依赖大规模数据集，数据不足时效果显著下降\\
+\hline
+模型结构&结构简单，参数量较少（如KNN、SVM、决策树）&多层嵌套神经网络，参数量庞大，非线性拟合能力强\\
+\hline
+硬件依赖&使用普通CPU就可以完成训练与推理&计算密集型任务，训练阶段通常需要GPU加速\\
+\hline
+适用场景&适合结构化、低维数据，简单分类与回归任务&擅长图像、文本、语音、视频等高维非结构化数据任务\\
+\hline
+泛化与拟合能力&拟合能力有限，难以建模极其复杂的非线性映射关系&拥有强大的非线性拟合能力，可以学习复杂的数据分布规律\\
+\hline
+\end{tabularx}
+\label{tab:ml_vs_dl}
+\end{table}
+\section{基本模型}
+\subsection{线性回归}
+\subsubsection{定义}
+线性回归是一种用于预测目标变量（因变量）与一个或多个特征变量（自变量）之间关系的模型，是解决回归问题最基本的模型。
+\subsubsection{公式}
+线性回归的模型通常表示为：
+$$y = w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b$$
+其中：
+\begin{itemize}
+    \item $y$：预测值
+    \item $x_1,x_2,\dots,x_n$：特征
+    \item $w_1,w_2,\dots,w_n$：系数（权重）
+    \item $b$：截距项
+\end{itemize}
+\subsubsection{评估指标}
+线性回归用于解决回归问题，所以评估指标是均方误差(MSE)、均方根误差(RMSE)、平均绝对误差(MAE)、$R^2$决定系数等。
+见1.1.5章节回归任务评估指标。
+\subsubsection{最小二乘法}
+最小二乘法是一种用于拟合数据的经典回归分析方法，广泛应用于线性回归、非线性回归和统计学中。其核心思想是通过最小化观测数据与模型预测值之间的误差平方和，找到最优的模型参数。最小二乘法的目标是找到一组模型参数，使得模型预测值与实际观测值之间的误差平方和最小。对于线性模型，最小二乘法可以用于估计回归系数。
+
+目标函数（其中$y_i$为样本真实标签，$\boldsymbol{x}_i^T \boldsymbol{\beta}$为模型对第i个样本的预测值）
+$$\min{\boldsymbol{\beta}} L(\boldsymbol{\beta}) = \min{\boldsymbol{\beta}} \sum_{i=1}^n (y_i - \mathbf{x}_i^T\boldsymbol{\beta})^2$$
+
+目标函数向量化表示($\boldsymbol{y}-\boldsymbol{X}\boldsymbol{\beta}$代表所有样本构成的误差向量，向量二范数平方等价于各个样本误差平方相加，和求和形式完全等价)
+$$L(\boldsymbol{\beta}) = ||\mathbf{y} - \mathbf{X}\boldsymbol{\beta}||^2 = (\mathbf{y} - \mathbf{X}\boldsymbol{\beta})^T(\mathbf{y} - \mathbf{X}\boldsymbol{\beta})$$
+
+损失函数的最小值出现在导数为0的位置，因此求解过程对 $\boldsymbol{\beta}$ 求偏导并令其为零： 
+$$\frac{\partial L}{\partial \boldsymbol{\beta}} = -2\mathbf{X}^T(\mathbf{y} - \mathbf{X}\boldsymbol{\beta}) = 0$$
+
+经过移项、矩阵求逆推导后，最终求得最优参数的闭式解析解
+$$\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$$
+\subsubsection{Lasso和岭回归}
+普通最小二乘解存在局限：要求矩阵 $\boldsymbol{X}^T\boldsymbol{X}$ 可逆。当特征存在多重共线性、特征数量大于样本量时，矩阵无法求逆，得不到解析解；同时无约束的参数容易取值过大，模型容易产生过拟合。为解决上述问题，引入带惩罚项的正则化线性回归：岭回归与Lasso回归。
+\begin{itemize}
+    \item Lasso回归：在最小二乘损失函数基础上增加L1正则项。L1 正则化的惩罚项采用在损失函数基础上加入权重参数的绝对值和用来降低甚至直接忽略某种特征的权重，以降低特征对模型的影响。L1 正则化可能会将权重降为0，即认为该特征不重要，彻底摒除
+，所以该模型具有自动选择特征的能力。
+     $$\mathcal{L} = \sum_{i=1}^n (y_i-\hat{y}_i)^2+\lambda\sum_{j=1}^w |w_j|$$
+    \item 岭回归：在最小二乘损失函数基础上增加L2正则项。L2正则化的惩罚项采用在损失函数基础上加入权重参数的平方和用来降低样本特征的权重，以降低特征对模型的影响。L2 正则化不会将权重降为0，即会保留样本的全部特征。
+    $$\mathcal{L} = \sum_{i=1}^n (y_i-\hat{y}_i)^2+\lambda\sum_{j=1}^w |w_j|$$
+\end{itemize}
+\subsection{逻辑回归}
+\subsubsection{定义}
+逻辑回归假设数据服从伯努利分布,由极大似然估计推导出优化目标，再运用梯度下降迭代求解最优参数，来达到将数据二分类的目的。逻辑回归和线性回归两者其实都是在预测值，但是Linear regression解决的是回归问题，输出是连续值；Logistic regression解决的是分类问题，输出的是离散值。
+\subsubsection{Sigmoid函数}
+逻辑回归可以理解为线性回归叠加Sigmoid激活函数，表达式如下：
+\[
+y=\frac{1}{1+e^{-(w^Tx+b)}}
+\]
+\begin{itemize}
+    \item Sigmoid作用：将任意实数映射到区间$(0,1)$，把线性输出转化为概率。
+\end{itemize}
+\subsubsection{损失函数}
+逻辑回归采用交叉熵损失函数衡量预测概率与真实标签之间的偏差，该损失函数由极大似然估计推导得到。单个样本交叉熵损失：
+\[
+L=-[y\log\hat{y}+(1-y)\log(1-\hat{y})]
+\]
+全体样本代价函数：
+\[
+J(w,b)=-\frac{1}{n}\sum_{i=1}^n \big[y_i\log\hat{y}_i+(1-y_i)\log(1-\hat{y}_i)\big]
+\]
+
+\subsubsection{梯度下降法}
+梯度下降是迭代式优化算法，目标最小化代价函数，沿梯度负方向更新参数。参数更新公式：
+\[
+w = w - \eta \frac{\partial J}{\partial w},\quad
+b = b - \eta \frac{\partial J}{\partial b}
+\]
+其中 $\eta$ 为学习率。逻辑回归代价函数求得梯度如下：
+\[
+\frac{\partial J}{\partial w}=\frac{1}{n}\sum_{i=1}^n (\hat{y}_i-y_i)x_i,\quad
+\frac{\partial J}{\partial b}=\frac{1}{n}\sum_{i=1}^n (\hat{y}_i-y_i)
+\]
+迭代持续更新参数，直至损失趋于稳定，模型达到收敛。
+
+\subsection{决策树}
+\subsubsection{定义}
+决策树是一种易于理解的机器学习算法，可完成分类与回归任务。其模拟人类决策逻辑，通过一系列特征判断逐层划分样本，最终得到预测结果。决策树由根节点、内部节点、叶节点构成：根节点包含全部样本，代表首次判断；内部节点为中间特征判定条件；叶节点为最终输出结果。
+
+\subsubsection{决策树构建要点}
+构建决策树需要解决两大核心问题：如何选择最优特征进行样本划分，以及何时停止节点分裂。特征选择方法包含ID3（信息增益）、C4.5（信息增益比）、CART（基尼指数）。
+
+\subsubsection{特征选择}
+\begin{itemize}
+    \item ID3（信息增益）:以信息熵为度量，用于决策树节点的属性选择。每次优先选取信息量最多的属性，亦即能使熵值变为最小的属性，以构造一颗熵值下降最快的决策树，到叶子节点处的熵值为0。此时，每个叶子节点对应的实例集中的实例属于同一类。
+    
+    公式：
+    
+        数据集$D$的经验熵：
+        \[
+        H(D)=-\sum_{k=1}^{K}\frac{|C_k|}{|D|}\log_2\frac{|C_k|}{|D|}
+        \]
+        特征$A$对应的经验条件熵：
+        \[
+        H(D|A)=-\sum_{i=1}^{n}\frac{|D_i|}{|D|}\sum_{k=1}^{K}\frac{|D_{ik}|}{|D_i|}\log_2\frac{|D_{ik}|}{|D_i|}
+        \]
+        信息增益定义：
+        \[
+        g(D,A)=H(D)-H(D|A)
+        \]
+    优缺点：
+
+    优点：计算简单，物理含义清晰。
+
+    缺点：倾向优先选择取值较多的特征；无法直接处理连续特征；不支持缺失值处理。
+
+    \item C4.5（信息增益比）:以信息增益作为划分训练数据集的特征准则，存在偏向于选择取值较多特征的问题，信息增益比可以对该问题进行校正。
+    
+    公式：
+    
+    特征$A$对训练数据集$D$的信息增益比定义为信息增益与训练数据集$D$关于特征$A$的值的熵之比：
+    \[
+    g_R(D,A)=\frac{g(D,A)}{H_A(D)}
+    \]
+    其中
+    \[
+    H_A(D)=-\sum_{i=1}^{n}\frac{|D_i|}{|D|}\log_2\frac{|D_i|}{|D|}
+    \]
+    $n$是特征$A$取值的个数。
+
+    优缺点：
+
+    优点：缓解信息增益偏向取值多特征的问题；支持离散特征与连续特征。
+    缺点：容易偏向取值较少的特征。 
+
+
+
+    \item CART（基尼指数）:
+    给定数据集$D$，基尼指数定义：
+    \[
+    \text{Gini}(D)=1-\sum_{k=1}^{K}\left(\frac{|C_k|}{|D|}\right)^2
+    \]
+    $K$代表样本类别总数，$C_k$为第$k$类样本子集。基尼指数越小，代表样本集合纯度越高；样本全部属于同一类别时，基尼指数等于0。
+
+    若特征$A$将数据集划分为$D_1,D_2$两个子集，则条件基尼指数：
+    \[
+    \text{Gini}(D,A)=\frac{|D_1|}{|D|}\text{Gini}(D_1)+\frac{|D_2|}{|D|}\text{Gini}(D_2)
+    \]
+
+    对于连续特征，CART算法与C4.5处理思路相近：将连续数值排序，遍历候选分割点。CART使用基尼指数选取最优分割点，完成连续特征离散化。
+\end{itemize}
+三种方法的区别
+\begin{table}[htbp]
+  \centering
+  \caption{三种决策树算法对比}
+  \begin{tabular}{|c|c|c|c|c|c|c|}
+    \hline
+    算法 & 连续值处理 & 缺失值处理 & 特征选择 & 树结构 & 支持类型 & 剪枝 \\
+    \hline
+    ID3 & 不支持 & 不支持 & 信息增益 & 多叉树 & 分类 & 不支持 \\
+    \hline
+    C4.5 & 支持 & 支持 & 信息增益比 & 多叉树 & 分类 & 支持 \\
+    \hline
+    CART & 支持 & 支持 & 基尼指数(分类树) \newline 误差平方(回归树) & 二叉树 & 分类、回归 & 支持 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{剪枝}
+决策树容易产生过拟合现象，剪枝是缓解过拟合的核心手段，分为预剪枝与后剪枝。
+
+\paragraph{预剪枝}
+在决策树生成过程中提前终止节点分裂，限制树持续生长。优点是训练速度快；缺点是容易出现欠拟合。
+
+\paragraph{后剪枝}
+首先训练得到完整的决策树，再自底向上遍历所有非叶子节点。若将子树替换为叶节点能够提升模型泛化能力，则执行剪枝操作。
+后剪枝欠拟合风险更低，泛化效果通常优于预剪枝；缺点是训练计算开销较大。
+\subsubsection{随机森林}
+随机森林是集成学习算法，以决策树作为基学习器，是缓解过拟合的另一方案。
+随机森林训练时，一方面对样本进行随机采样，另一方面在每个节点随机选取部分特征子集，在子集内选择最优划分特征；预测阶段，分类任务采用投票机制，回归任务采用预测结果均值。
+随机森林优势：模型预测精度高；具备优秀的抗过拟合能力；计算开销适中。
+
+\subsection{贝叶斯}
+\subsubsection{定理基础}
+条件概率定义：
+\[
+P(A|B)=\frac{P(AB)}{P(B)}
+\]
+
+贝叶斯公式：
+\[
+P(B|A)=\frac{P(A|B)P(B)}{P(A)}
+\]
+\begin{itemize}
+    \item 先验概率：观测样本之前，由历史统计得到的概率$P(A),P(B)$；
+    \item 后验概率：获取观测信息后修正得到的概率，如$P(B|A)$；
+\end{itemize}
+
+\subsubsection{朴素贝叶斯算法}
+朴素贝叶斯以贝叶斯定理为基础，引入\textbf{特征条件独立假设}：给定类别标签，所有特征相互独立。
+公式：
+\[
+P(C_i|X)=\frac{P(X|C_i)P(C_i)}{P(X)}
+\]
+$P(X)$对于所有类别为常数，分类时只需最大化 $P(X|C_i)P(C_i)$。
+利用条件独立假设进行化简：
+\[
+P(X|C_i)=\prod_{k=1}^n P(x_k|C_i)
+\]
+
+\paragraph{优缺点}
+优点：原理简单、易于实现，运算速度快；
+缺点：依赖特征相互独立假设，现实数据常常无法满足该条件，可能影响精度。
+
+\subsubsection{朴素贝叶斯三种实现}
+\begin{enumerate}
+    \item \textbf{高斯朴素贝叶斯（GaussianNB）}：假设特征服从正态分布，适用于连续特征；
+    \item \textbf{多项式朴素贝叶斯（MultinomialNB）}：适用于离散计数特征，多用于文本词频分类；
+    \item \textbf{伯努利朴素贝叶斯（BernoulliNB）}：适用于0-1二元离散特征。
+\end{enumerate}
+\subsection{K-means聚类算法}
+\subsubsection{定义}
+聚类属于无监督学习方法，数据集不含样本标签。聚类核心思想是将特征相似度高的样本划分至同一簇，差异性大的样本划分至不同簇。
+\subsubsection{公式}
+K均值算法（K-means clustering algorithm）是经典的基于距离的迭代式无监督聚类算法，采用欧式距离衡量样本相似度，样本距离越近，相似度越高。
+二维欧式距离公式：
+\begin{equation*}
+d(x_i,\mu_j)=\sqrt{(x_{i1}-\mu_{j1})^2+(x_{i2}-\mu_{j2})^2}
+\end{equation*}
+\subsubsection{算法流程}
+\textbf{输入：}簇数量$k$、包含$n$个样本的数据集
+
+\textbf{输出：}$k$个簇，使平方误差准则最小
+\begin{enumerate}
+    \item 随机初始化$k$个聚类中心（质心）$\mu_1,\mu_2,\dots,\mu_k$；
+    \item 计算每个样本到各个质心距离，分配至最近的簇；
+    \item 更新簇中心：
+    \[
+    \mu_j=\frac{1}{|S_j|}\sum_{x_i\in S_j} x_i
+    \]
+    $S_j$表示第$j$个簇，$|S_j|$为簇内样本总数；
+    \item 重复分配、更新质心，直到质心不再变化或达到最大迭代次数；
+    \item 迭代收敛，输出聚类结果。
+\end{enumerate}
+\subsubsection{优缺点}
+\paragraph{优点}
+\begin{itemize}
+    \item 原理简单易懂，基础场景聚类效果良好；
+    \item 处理大规模数据集时，具备良好伸缩性；
+    \item 簇近似服从高斯分布时，聚类效果优异。
+\end{itemize}
+
+\paragraph{缺点}
+\begin{itemize}
+    \item 需要人工预先指定聚类数量$k$；
+    \item 对噪声、离群点敏感；
+    \item 非球形分布、高维数据聚类效果较差；
+    \item 随机初始化质心，容易收敛至局部最优解。
+\end{itemize}
+\subsection{PCA主成分分析}
+\subsubsection{降维的定义}
+降维指在降低数据集特征维度的同时，尽可能保留原始数据有效信息的数据预处理技术，广泛应用于机器学习，优化分类、回归任务效果。
+高维特征会引发\textbf{维度灾难}，直接造成模型过拟合，降低预测与识别精度。
+
+降维的作用：
+\begin{itemize}
+    \item 实现数据压缩，节省存储资源，降低计算开销；
+    \item 消除特征冗余，简化数据集；
+    \item 过滤噪声，改善模型性能；
+    \item 将高维数据降至二维、三维，实现数据可视化。
+\end{itemize}
+
+\subsubsection{两类降维思路}
+\begin{enumerate}
+    \item \textbf{特征选择}：从原始特征中筛选子集，特征数值保持不变；
+    \item \textbf{特征抽取}：通过映射生成全新特征，新特征为原始特征的组合。PCA属于特征抽取方法。
+\end{enumerate}
+\subsubsection{PCA的定义}
+PCA（Principal Component Analysis，主成分分析）是经典无监督线性降维算法。
+在保证信息损失最小的前提下，寻找一组正交基（主元）对高维数据进行简化；寻找方差最大的投影方向，保留数据核心结构。
+
+两个核心准则：
+\begin{itemize}
+    \item 最大可分性：样本投影后方差尽可能大；
+    \item 最近重构性：样本到投影平面距离尽可能小。
+\end{itemize}
+\subsubsection{PCA算法步骤}
+输入：样本集合 $D=\{\boldsymbol{x}_1,\boldsymbol{x}_2,\dots,\boldsymbol{x}_m\}$，目标低维维度 $k$
+
+输出：投影矩阵 $\boldsymbol{W}$
+
+假设原始样本为\textbf{列向量}，$\boldsymbol{X}$ 为中心化后样本构成的数据矩阵。
+\begin{enumerate}
+    \item \textbf{样本中心化（去均值）}
+    \[
+    \boldsymbol{x}_i \leftarrow \boldsymbol{x}_i-\frac{1}{m}\sum_{i=1}^{m}\boldsymbol{x}_i
+    \]
+    将所有样本平移至坐标原点，消除特征均值带来的偏移。
+
+    \item \textbf{计算协方差矩阵}
+    \[
+    \boldsymbol{C}=\frac{1}{m}\boldsymbol{X}\boldsymbol{X}^\mathrm{T}
+    \]
+    \textbf{备注}：统计学无偏协方差形式为 $\displaystyle \boldsymbol{C}=\frac{1}{m-1}\boldsymbol{X}\boldsymbol{X}^\mathrm{T}$；机器学习场景常采用 $\dfrac{1}{m}$ 有偏形式。协方差矩阵用于刻画各个特征之间的相关性。
+
+    \item 对协方差矩阵进行特征值分解，求解特征值与特征向量；
+    \item 将特征值按照从大到小降序排序，选取前 $k$ 个最大特征值对应的特征向量；
+    \item 对选出的特征向量进行单位归一化，构造投影矩阵：$\boldsymbol{W}=(\boldsymbol{w}_1,\boldsymbol{w}_2,\dots,\boldsymbol{w}_k)$；
+    \item 将中心化后原始数据投影，得到降维结果：
+    \[
+    \boldsymbol{Z} = \boldsymbol{W}^\mathrm{T} \boldsymbol{X}
+    \]
+    \textbf{补充}：若样本采用行向量存储，则投影公式写为 $\mathit{FinalData} = \mathit{DataAdjust} \times \boldsymbol{W}$。
+\end{enumerate}
+
+\subsubsection{使用PCA的适用场景}
+\begin{itemize}
+    \item 数据原始特征维度过高，存在维度灾难问题；
+    \item 特征之间存在高度线性相关性，信息冗余；
+    \item 需要对高维数据进行二维/三维可视化；
+    \item 希望在损失少量信息前提下压缩数据、降低计算开销。
+\end{itemize}
+\subsection{层次聚类}
+\subsubsection{定义}
+层次聚类是一类经典的\textbf{无监督聚类算法}，无需样本标签，依据样本之间相似度完成分组。与K-Means等划分式聚类不同，层次聚类会构建嵌套式的层级簇结构，最终生成一棵聚类谱系图（Dendrogram），能够在不同粒度上实现样本划分。层次聚类不需要预先指定聚类数量 $k$，可通过切割谱系图得到任意簇数的聚类结果。
+
+按照构建方向，层次聚类分为两大类：\textbf{凝聚式层次聚类（自底向上）}与\textbf{分裂式层次聚类（自顶向下）}。其中凝聚式层次聚类应用最为广泛。
+
+\subsubsection{凝聚层次聚类（AGNES，自底向上）}
+算法流程：
+\begin{enumerate}
+    \item 初始化：每个样本独立构成一个簇；
+    \item 计算所有簇两两之间的距离，将距离最近的两个簇合并生成新簇；
+    \item 更新簇集合与簇间距离矩阵；
+    \item 不断迭代合并，直至所有样本合并为同一个簇；
+    \item 在谱系图选定阈值进行截断，得到最终聚类结果。
+\end{enumerate}
+\subsubsection{分裂层次聚类（DIANA，自顶向下）}
+算法从包含全部样本的单一簇开始，持续选取簇进行二分分裂，直到每个簇仅包含单个样本。该方法难以定义最优分裂策略，计算代价高，实际场景极少使用。
+
+\subsubsection{距离度量准则}
+层次聚类包含两层距离定义：样本间距离、簇间距离。
+
+\textbf{样本间距离:}
+欧氏距离（连续特征主流）：
+\[
+d(\boldsymbol x_i,\boldsymbol x_j)=\sqrt{\sum_{d=1}^D (x_{i,d}-x_{j,d})^2}
+\]
+除此之外还可使用曼哈顿距离、余弦距离等，根据数据类型选择。
+
+\subsubsection{簇间连接准则（Linkage Criteria）}
+设簇 $C_i$、$C_j$，四种常用簇间距离定义：
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{单链接（Single Linkage）}
+两簇距离为簇内最近样本之间的距离：
+\[
+dist(C_i,C_j)=\min_{\boldsymbol x\in C_i,\boldsymbol y\in C_j}d(\boldsymbol x,\boldsymbol y)
+\]
+易产生链式聚类现象。
+
+\item \textbf{全链接（Complete Linkage）}
+两簇距离为簇内最远样本之间的距离：
+\[
+dist(C_i,C_j)=\max_{\boldsymbol x\in C_i,\boldsymbol y\in C_j}d(\boldsymbol x,\boldsymbol y)
+\]
+倾向生成紧凑、大小均衡的簇，对异常值敏感。
+
+\item \textbf{平均链接（Average Linkage）}
+所有跨簇样本距离的平均值：
+\[
+dist(C_i,C_j)=\frac{1}{|C_i|\cdot|C_j|}\sum_{\boldsymbol x\in C_i}\sum_{\boldsymbol y\in C_j}d(\boldsymbol x,\boldsymbol y)
+\]
+聚类效果稳定，通用性较强。
+
+\item \textbf{Ward最小方差准则}
+选择合并后簇内总平方误差增量最小的两个簇，目标最小化簇内方差，更容易生成球形簇，欧式特征场景下优先选用。
+\end{enumerate}
+
+\subsubsection{谱系图（Dendrogram）}
+层次聚类的输出结果可以可视化表示为谱系树。横轴代表样本，纵轴代表簇合并时的距离。在纵轴任意位置绘制水平线，水平线相交的分支数量即为聚类簇数目。谱系图直观展示样本层级关系，是层次聚类标志性输出。
+
+\subsubsection{层次聚类优缺点}
+\textbf{优点}
+\begin{itemize}
+    \item 无需预先指定聚类数目 $k$；
+    \item 输出层级嵌套结构，能够挖掘样本多层次关联；
+    \item 不存在随机初始化，多次运行结果稳定可复现；
+    \item 距离度量方式灵活，适配各类数据。
+\end{itemize}
+
+\textbf{缺点}
+\begin{itemize}
+    \item 计算复杂度高，难以处理大规模样本；
+    \item 属于贪心算法，簇一旦合并无法回退，容易陷入局部最优；
+    \item 对噪声、离群样本较为敏感；
+    \item 在高维数据下受维度灾难影响，距离度量可靠性下降。
+\end{itemize}
+
+\subsubsection{层次聚类与K-Means对比}
+\begin{enumerate}
+    \item K-Means：划分式聚类，需要预先给定簇数量，随机初始化，运算速度快，适合大规模数据，输出扁平化聚类结果；
+    \item 层次聚类：层级式聚类，无需预先指定簇数，结果确定，运算开销大，适合小样本探索性分析，输出嵌套层级结构。
+\end{enumerate}
+
+\subsection{集成学习}
+\subsubsection{定义}
+集成学习不特指某一个算法，是一套思想框架：不依赖单个模型预测，训练多个弱模型，通过一定策略融合预测结果，降低误差，提升泛化能力。按照弱学习器训练顺序，分为 Bagging、Boosting 两条路线。
+\subsubsection{Bagging（并行集成）}
+Bagging 通过在原始数据集的随机子集上训练多个基本模型，并对它们的预测结果进行平均或投票来减少方差。
+核心点：每个基本模型是在独立的子集上训练的，这些子集通过自助采样得到。最终的预测结果是基于所有模型的平均或投票。
+
+代表性算法：随机森林(Random Forest)
+\subsubsection{Boosting（串行集成）}
+Boosting 采用串行迭代训练策略：后一个弱学习器依赖前面所有模型的结果，不断修正已有模型的预测偏差，持续降低模型偏差。
+
+\textbf{前向分步算法}
+前向分步算法是\textbf{所有Boosting算法通用的训练框架}，AdaBoost、梯度提升均基于该思想训练。
+核心规则：迭代训练过程中，已经训练完成的弱学习器参数固定不变，仅优化当前新增弱学习器的参数。
+模型迭代形式：
+\[
+F_m(x) = F_{m-1}(x)+h_m(x)
+\]
+$F_{m-1}(x)$ 为上一轮集成模型，$h_m(x)$ 为第 $m$ 轮新增弱学习器。
+
+\textbf{Boosting包含两类经典实现：}
+\begin{enumerate}
+    \item AdaBoost：通过调整样本权重，加大错分样本权重，引导后续模型重点关注错误样本。
+    \item 梯度提升（Gradient Boosting）：属于Boosting分支，在前向分步框架基础上，利用损失函数梯度指导模型迭代。
+    \begin{itemize}
+        \item \textbf{目标函数}：衡量预测值与真实标签之间误差，梯度提升要求损失函数可导；
+        \item \textbf{梯度计算、伪残差}：计算损失函数关于模型预测值的负梯度，作为伪残差；新弱学习器拟合伪残差；
+        \item \textbf{残差}：仅平方损失下伪残差等价于真实残差；其余损失函数二者不相等；
+    \end{itemize}
+\end{enumerate}
+
+\subsection{SVM}
+\subsubsection{定义}
+支持向量机 (SVM)是一种监督学习模型，用于解决二分类问题，在机器学习领域有着广泛的应用。SVM通过在样本空间中寻找一个划分超平面，将不同类别的样本分开，同时使得两个点集到此平面的距离（即间隔）最大。
+
+\textbf{核心任务}
+最大化类间距，最小化类内距
+\subsubsection{线性可分场景：硬间隔SVM}
+当样本数据在特征空间中线性可分时，SVM的目标是寻找一个最优超平面，使得不同类别数据点到超平面的几何间隔最大化。
+\begin{itemize}
+    \item 超平面方程：在 $n$ 维空间中，超平面由 $\boldsymbol{w}^T \boldsymbol{x} + b = 0$ 表示，其中 $\boldsymbol{w}=(w_1,w_2,\dots,w_n)$ 为法向量，决定超平面方向；$b$ 为偏置项，决定超平面位置。
+    \item 几何间隔：样本点$(\boldsymbol{x}_i,y_i)$到超平面的距离为
+    \[
+    \frac{|\boldsymbol{w}^T \boldsymbol{x}_i+b|}{\|\boldsymbol{w}\|}
+    \]
+    其中 $y_i \in \{-1,+1\}$ 为类别标签。
+    \item 优化目标：最大化所有样本点的最小几何间隔，等价于求解以下凸二次规划问题：
+\[
+\min_{\boldsymbol{w},b}\frac{1}{2}\|\boldsymbol{w}\|^2 \quad \text{s.t.} \quad y_i(\boldsymbol{w}^T \boldsymbol{x}_i + b) \ge 1 \quad (i=1,2,\dots,m)
+\]
+该问题的解由少数关键样本点（支持向量）决定，这些点位于间隔边界上（$y_i(\boldsymbol{w}^T \boldsymbol{x}_i + b)=1$）。
+\end{itemize}
+
+\subsubsection{非线性场景：核方法与特征空间映射}
+当数据在原始特征空间非线性可分时，SVM通过核函数将样本映射到更高维的特征空间 $\mathcal{H}$，使数据在 $\mathcal{H}$ 中线性可分。
+\begin{itemize}
+    \item 核函数定义：核函数
+    \[
+    K(\boldsymbol{x}_i,\boldsymbol{x}_j) = \phi(\boldsymbol{x}_i) \cdot \phi(\boldsymbol{x}_j)
+    \]
+    表示原始空间中样本在高维空间的内积，避免了显式计算高维坐标（$\phi(\boldsymbol{x})$ 为映射函数）。
+    \item 常用核函数：
+    \begin{itemize}
+        \item 线性核：$K(\boldsymbol{x}_i,\boldsymbol{x}_j) = \boldsymbol{x}_i \cdot \boldsymbol{x}_j$，适用于线性可分数据。
+        \item 多项式核：$K(\boldsymbol{x}_i,\boldsymbol{x}_j) = (\boldsymbol{x}_i \cdot \boldsymbol{x}_j + c)^d$，引入多项式特征。
+        \item 高斯核（RBF）：$K(\boldsymbol{x}_i,\boldsymbol{x}_j) = \exp\big(-\gamma \|\boldsymbol{x}_i - \boldsymbol{x}_j\|^2\big)$，通过参数 $\gamma$ 控制局部影响范围。
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{软间隔}
+由于噪声和数据重叠的普遍存在，SVM软间隔允许部分样本违反间隔约束，通过松弛变量适配真实数据集，弥补硬间隔SVM不能处理线性不可分样本的缺陷。
+\subsection{CNN}
+\subsubsection{定义}
+卷积神经网络是一种具有局部连接、权重共享等特性的前馈神经网络。它仿造了生物的感受野机制，即神经元只接受其所支配的刺激区域（其所覆盖及其邻域）内的信号（而非全连接），隐藏层内的卷积核参数共享和层间连接的稀疏性使得卷积神经网络能够以较小的计算代价来量化对象特征，在计算机视觉和语音等网格型数据方面有大量应用。
+\subsubsection{CNN三大核心思想}
+\begin{enumerate}
+    \item \textbf{局部连接:}
+    图像识别不需要对整张图像全连接，神经元仅接收局部区域信息，降低参数量。
+    \item \textbf{权重共享（参数共享）:}
+    同一卷积核在整张图像滑动时使用同一组权重，进一步减少网络参数，加快训练。
+    \item \textbf{下采样:}
+    缩小特征图尺寸，保留关键特征，降低计算量。
+\end{enumerate}
+\subsubsection{卷积层原理}
+\textbf{卷积运算存在的问题}
+\begin{enumerate}
+    \item 持续卷积后特征图尺寸不断缩小；
+    \item 图像边缘、角落像素参与运算次数少，边界信息容易丢失。
+\end{enumerate}
+
+应对策略：
+
+\textbf{填充Padding}
+在输入矩阵四周补0，缓解尺寸收缩与边界信息丢失问题。
+
+\textbf{步长Stride}
+卷积核在输入矩阵上每次横向、纵向移动的像素距离。\\
+\textbf{输出特征图尺寸公式}
+
+设输入尺寸$(H,W)$，卷积核$(FH,FW)$，填充大小$p$，步长$s$，输出尺寸$(OH,OW)$：
+\[
+\begin{cases}
+OH=\dfrac{H+2p-FH}{s}+1\\[6pt]
+OW=\dfrac{W+2p-FW}{s}+1
+\end{cases}
+\]
+
+\subsubsection{多通道卷积}
+彩色图像/多层特征图存在多个通道；卷积核为同等通道数的三维立方体。
+卷积运算时，每个通道分别执行卷积，最后将所有通道结果求和，输出单张特征图。
+
+\subsubsection{池化层}
+池化层作用：缩小特征图尺寸，精简特征、减少计算量。
+两种最常用方式：
+\begin{enumerate}
+    \item \textbf{最大池化（Max Pooling）}：选取窗口内最大值；
+    \item \textbf{平均池化（Average Pooling）}：计算窗口内像素平均值。
+\end{enumerate}
+
+\subsubsection{损失函数}
+损失函数需要根据任务类型选择：
+\begin{enumerate}
+    \item 图像分类任务：常用\textbf{交叉熵损失函数}；
+    \item 坐标回归任务：常用\textbf{平方损失函数}。
+\end{enumerate}
+
+\subsection{MLP}
+\subsubsection{定义}
+多层感知机（Multi-Layer Perceptron, MLP）又称全连接前馈神经网络。网络结构分为三层：
+\begin{enumerate}
+    \item \textbf{输入层}：接收原始特征，不进行运算；
+    \item \textbf{隐藏层}：一层或多层，完成特征非线性变换；
+    \item \textbf{输出层}：输出网络预测结果。
+\end{enumerate}
+
+\subsubsection{前向传播数学原理}
+设网络某一层输入向量 $\boldsymbol{x}\in\mathbb{R}^{d_{in}}$，输出向量 $\boldsymbol{h}\in\mathbb{R}^{d_{out}}$；
+权重矩阵 $\boldsymbol{W}\in\mathbb{R}^{d_{out}\times d_{in}}$，偏置向量 $\boldsymbol{b}\in\mathbb{R}^{d_{out}}$，激活函数 $\sigma(\cdot)$：
+\[
+\boldsymbol{h} = \sigma\left(\boldsymbol{W}\boldsymbol{x} + \boldsymbol{b}\right)
+\]
+
+以包含1层隐藏层的MLP为例：
+\[
+\begin{aligned}
+\boldsymbol{h} &= \sigma_1\left(\boldsymbol{W}_1 \boldsymbol{x} + \boldsymbol{b}_1\right) \\
+\hat{\boldsymbol{y}} &= \sigma_2\left(\boldsymbol{W}_2 \boldsymbol{h} + \boldsymbol{b}_2\right)
+\end{aligned}
+\]
+$\boldsymbol{h}$代表隐藏层特征，$\hat{\boldsymbol{y}}$为网络最终预测输出。
+
+\subsubsection{常用激活函数}
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Sigmoid}
+\[
+\sigma(x)=\frac{1}{1+e^{-x}}
+\]
+输出范围 $(0,1)$；早期用于二分类，易发生梯度消失，输出非零均值。
+
+\item \textbf{Tanh}
+\[
+\tanh(x)=\frac{e^{x}-e^{-x}}{e^{x}+e^{-x}}
+\]
+输出范围 $(-1,1)$，零均值；仍然存在梯度消失缺陷。
+
+\item \textbf{ReLU（主流激活函数）}
+\[
+\text{ReLU}(x)=\max(0,x)
+\]
+计算代价低，有效缓解梯度消失；存在神经元死亡（Dead ReLU）问题。
+
+\item \textbf{Softmax（多分类输出层专用）}
+\[
+\text{softmax}(\boldsymbol{z})_i=\frac{\exp(z_i)}{\sum_{k}\exp(z_k)}
+\]
+将任意实数向量映射为总和等于1的概率分布。
+\end{enumerate}
+
+\subsubsection{训练算法：反向传播（BP算法）}
+MLP采用反向传播算法完成参数优化，完整流程：
+\begin{enumerate}
+    \item \textbf{前向传播}：样本输入网络逐层计算，得到预测值 $\hat{\boldsymbol{y}}$；
+    \item \textbf{损失函数计算}
+    \begin{itemize}
+        \item 回归任务：均方误差
+        \[
+        \mathcal{L}=\frac{1}{N}\sum_{i=1}^N\left(y_i-\hat{y}_i\right)^2
+        \]
+        \item 分类任务：交叉熵损失
+        \[
+        \mathcal{L}=-\frac{1}{N}\sum_{i=1}^N\sum_{c}y_{i,c}\log\hat{y}_{i,c}
+        \]
+    \end{itemize}
+    \item \textbf{反向传播求梯度}：利用链式法则，从输出层向输入层逐层求解损失对权重、偏置的梯度 $\dfrac{\partial \mathcal{L}}{\partial \boldsymbol{W}},\dfrac{\partial \mathcal{L}}{\partial \boldsymbol{b}}$；
+    \item \textbf{梯度下降更新参数}：
+    \[
+    \boldsymbol{W} \leftarrow \boldsymbol{W} - \eta \frac{\partial \mathcal{L}}{\partial \boldsymbol{W}},\quad \boldsymbol{b} \leftarrow \boldsymbol{b} - \eta \frac{\partial \mathcal{L}}{\partial \boldsymbol{b}}
+    \]
+    $\eta$ 代表学习率；常用优化器：SGD、Adam、RMSprop。
+\end{enumerate}
+
+
+
+
+\end{document}
